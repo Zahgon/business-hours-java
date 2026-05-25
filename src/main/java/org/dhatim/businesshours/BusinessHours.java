@@ -103,6 +103,7 @@ import java.util.stream.Collectors;
 public class BusinessHours {
 
     private final String stringValue;
+
     private final Set<BusinessPeriod> periods;
 
     /**
@@ -124,9 +125,7 @@ public class BusinessHours {
      * @return true if the business is open at the given time, false otherwise
      */
     public boolean isOpen(Temporal temporal) {
-        return periods
-                .stream()
-                .anyMatch(period -> period.isInPeriod(temporal));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -138,11 +137,7 @@ public class BusinessHours {
      * @return the duration,, or LONG.MAX_VALUE if the business is always open
      */
     public long timeBeforeOpening(Temporal temporal, ChronoUnit unit) {
-        return periods
-                .stream()
-                .mapToLong(period -> period.timeBeforeOpening(temporal, unit))
-                .min()
-                .getAsLong();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -152,17 +147,7 @@ public class BusinessHours {
      * @return the cron set
      */
     public Set<String> getOpeningCrons() {
-        //get the start crons of all periods and merge them
-        return CronExpression
-                .merge(
-                        periods
-                        .stream()
-                        .map(BusinessPeriod::getStartCron)
-                        .filter(Objects::nonNull)
-                        .collect(Collectors.toSet()))
-                .stream()
-                .map(CronExpression::toString)
-                .collect(Collectors.toSet());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -172,17 +157,7 @@ public class BusinessHours {
      * @return the cron set
      */
     public Set<String> getClosingCrons() {
-        //get the end crons of all periods and merge them
-        return CronExpression
-                .merge(
-                        periods
-                        .stream()
-                        .map(BusinessPeriod::getEndCron)
-                        .filter(Objects::nonNull)
-                        .collect(Collectors.toSet()))
-                .stream()
-                .map(CronExpression::toString)
-                .collect(Collectors.toSet());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -192,7 +167,7 @@ public class BusinessHours {
      */
     @Override
     public int hashCode() {
-        return periods.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -207,11 +182,7 @@ public class BusinessHours {
      */
     @Override
     public boolean equals(Object obj) {
-        return Optional
-                .ofNullable(obj)
-                .filter(BusinessHours.class::isInstance)
-                .filter(other -> periods.equals(((BusinessHours) other).periods))
-                .isPresent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -223,7 +194,6 @@ public class BusinessHours {
      */
     @Override
     public String toString() {
-        return stringValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

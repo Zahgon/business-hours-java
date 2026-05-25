@@ -44,12 +44,7 @@ import java.util.stream.Stream;
  */
 public class CronExpression {
 
-    private static TemporalField[] CRON_FIELDS = {
-        ChronoField.MINUTE_OF_HOUR,
-        ChronoField.HOUR_OF_DAY,
-        ChronoField.DAY_OF_MONTH,
-        ChronoField.MONTH_OF_YEAR,
-        ChronoField.DAY_OF_WEEK};
+    private static TemporalField[] CRON_FIELDS = { ChronoField.MINUTE_OF_HOUR, ChronoField.HOUR_OF_DAY, ChronoField.DAY_OF_MONTH, ChronoField.MONTH_OF_YEAR, ChronoField.DAY_OF_WEEK };
 
     private final Map<TemporalField, SortedSet<Integer>> fieldValues;
 
@@ -68,7 +63,6 @@ public class CronExpression {
      * @param temporal the temporal from which to build the cron expression
      */
     public CronExpression(Temporal temporal) {
-
         //get the field values that are supported by the temporal
         fieldValues = new HashMap<>(CRON_FIELDS.length);
         long minSupportedUnitDuration = Long.MAX_VALUE;
@@ -76,23 +70,15 @@ public class CronExpression {
         for (TemporalField field : CRON_FIELDS) {
             if (temporal.isSupported(field)) {
                 fieldValues.put(field, new TreeSet<>(Collections.singleton(temporal.get(field))));
-                minSupportedUnitDuration = BinaryOperator.<Long>minBy(Comparator.naturalOrder())
-                        .apply(minSupportedUnitDuration, field.getBaseUnit().getDuration().getSeconds());
+                minSupportedUnitDuration = BinaryOperator.<Long>minBy(Comparator.naturalOrder()).apply(minSupportedUnitDuration, field.getBaseUnit().getDuration().getSeconds());
             } else {
                 unsupportedFields.add(field);
             }
         }
-
         //fields not supported by the temporal: either any value or only the minimum value is acceptable,
         //depending on which side of the supported fields it is
         for (TemporalField field : unsupportedFields) {
-            fieldValues.put(field, new TreeSet<>(
-                    (field.getBaseUnit().getDuration().getSeconds() > minSupportedUnitDuration
-                            ? LongStream.rangeClosed(field.range().getMinimum(), field.range().getMaximum())
-                            : LongStream.of(field.range().getMinimum()))
-                    .mapToInt(value -> field.range().checkValidIntValue(value, field))
-                    .mapToObj(Integer::valueOf)
-                    .collect(Collectors.toSet())));
+            fieldValues.put(field, new TreeSet<>((field.getBaseUnit().getDuration().getSeconds() > minSupportedUnitDuration ? LongStream.rangeClosed(field.range().getMinimum(), field.range().getMaximum()) : LongStream.of(field.range().getMinimum())).mapToInt(value -> field.range().checkValidIntValue(value, field)).mapToObj(Integer::valueOf).collect(Collectors.toSet())));
         }
     }
 
@@ -102,31 +88,20 @@ public class CronExpression {
 
     private boolean canMergeWith(CronExpression other) {
         //Two crons can be merged if there is at most one difference between them
-        return fieldValues
-                .entrySet()
-                .stream()
-                .mapToInt(entry -> other.fieldValues.get(entry.getKey()).equals(entry.getValue()) ? 0 : 1)
-                .sum() <= 1;
+        return fieldValues.entrySet().stream().mapToInt(entry -> other.fieldValues.get(entry.getKey()).equals(entry.getValue()) ? 0 : 1).sum() <= 1;
     }
 
     private CronExpression merge(CronExpression other) {
         //merge the corresponding fields
-        return new CronExpression(
-                fieldValues
-                .entrySet()
-                .stream()
-                .collect(Collectors.<Map.Entry<TemporalField, SortedSet<Integer>>, TemporalField, SortedSet<Integer>>toMap(
-                                Map.Entry::getKey,
-                                entry -> Stream.concat(
-                                        entry.getValue().stream(),
-                                        other.fieldValues.get(entry.getKey()).stream())
-                                .collect(Collectors.toCollection(TreeSet::new)))));
+        return new CronExpression(fieldValues.entrySet().stream().collect(Collectors.<Map.Entry<TemporalField, SortedSet<Integer>>, TemporalField, SortedSet<Integer>>toMap(Map.Entry::getKey, entry -> Stream.concat(entry.getValue().stream(), other.fieldValues.get(entry.getKey()).stream()).collect(Collectors.toCollection(TreeSet::new)))));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
-        return fieldValues.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -137,11 +112,7 @@ public class CronExpression {
      */
     @Override
     public boolean equals(Object obj) {
-        return Optional
-                .ofNullable(obj)
-                .filter(CronExpression.class::isInstance)
-                .filter(other -> fieldValues.equals(((CronExpression) other).fieldValues))
-                .isPresent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -153,18 +124,11 @@ public class CronExpression {
      */
     @Override
     public String toString() {
-        return Arrays.stream(CRON_FIELDS)
-                .map(field -> fieldToString(field.range(), fieldValues.get(field)))
-                .collect(Collectors.joining(" "));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static String fieldToString(ValueRange range, SortedSet<Integer> fieldValues) {
-        return fieldValues.first().equals(range.checkValidIntValue(range.getMinimum(), null))
-                && fieldValues.last().equals(range.checkValidIntValue(range.getMaximum(), null)) ? "*"
-                        : toRanges(fieldValues)
-                        .stream()
-                        .map(CronExpression::rangeToString)
-                        .collect(Collectors.joining(","));
+        return fieldValues.first().equals(range.checkValidIntValue(range.getMinimum(), null)) && fieldValues.last().equals(range.checkValidIntValue(range.getMaximum(), null)) ? "*" : toRanges(fieldValues).stream().map(CronExpression::rangeToString).collect(Collectors.joining(","));
     }
 
     private static Set<ValueRange> toRanges(SortedSet<Integer> fieldValues) {
@@ -185,9 +149,7 @@ public class CronExpression {
     }
 
     private static String rangeToString(ValueRange range) {
-        return range.getMinimum() == range.getMaximum()
-                ? String.valueOf(range.getMinimum())
-                : range.getMinimum() + "-" + range.getMaximum();
+        return range.getMinimum() == range.getMaximum() ? String.valueOf(range.getMinimum()) : range.getMinimum() + "-" + range.getMaximum();
     }
 
     /**
@@ -199,24 +161,6 @@ public class CronExpression {
      * They will trigger at the exact same moments as the input cron expressions.
      */
     public static Set<CronExpression> merge(Collection<CronExpression> crons) {
-        Set<CronExpression> mergedCrons = new HashSet<>(crons.size());
-        for (CronExpression cronToMerge : crons) {
-            CronExpression mergeWith = null;
-            for (CronExpression cron : mergedCrons) {
-                if (cron.canMergeWith(cronToMerge)) {
-                    mergeWith = cron;
-                    break;
-                }
-            }
-
-            if (mergeWith == null) {
-                mergedCrons.add(cronToMerge);
-            } else {
-                mergedCrons.remove(mergeWith);
-                mergedCrons.add(mergeWith.merge(cronToMerge));
-            }
-        }
-        return mergedCrons;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

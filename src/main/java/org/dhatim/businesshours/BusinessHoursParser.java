@@ -50,29 +50,29 @@ class BusinessHoursParser {
      * <li>A function to parse field values into integers</li>
      * </ul>
      */
-    private static final Map<ChronoField, Entry<Pattern, ToIntFunction<String>>> SUPPORTED_FIELDS
-            = Collections.unmodifiableMap(new HashMap<ChronoField, Entry<Pattern, ToIntFunction<String>>>() {
-                {
-                    put(ChronoField.MINUTE_OF_HOUR, new SimpleImmutableEntry<>(Pattern.compile("(?:min|minute) *\\{(.*?)\\}"), Integer::parseInt));
-                    put(ChronoField.HOUR_OF_DAY, new SimpleImmutableEntry<>(Pattern.compile("(?:hr|hour) *\\{(.*?)\\}"), BusinessHoursParser::hourStringToInt));
-                    put(ChronoField.DAY_OF_WEEK, new SimpleImmutableEntry<>(Pattern.compile("(?:wday|wd) *\\{(.*?)\\}"), BusinessHoursParser::weekDayStringToInt));
-                }
-            });
+    private static final Map<ChronoField, Entry<Pattern, ToIntFunction<String>>> SUPPORTED_FIELDS = Collections.unmodifiableMap(new HashMap<ChronoField, Entry<Pattern, ToIntFunction<String>>>() {
+
+        {
+            put(ChronoField.MINUTE_OF_HOUR, new SimpleImmutableEntry<>(Pattern.compile("(?:min|minute) *\\{(.*?)\\}"), Integer::parseInt));
+            put(ChronoField.HOUR_OF_DAY, new SimpleImmutableEntry<>(Pattern.compile("(?:hr|hour) *\\{(.*?)\\}"), BusinessHoursParser::hourStringToInt));
+            put(ChronoField.DAY_OF_WEEK, new SimpleImmutableEntry<>(Pattern.compile("(?:wday|wd) *\\{(.*?)\\}"), BusinessHoursParser::weekDayStringToInt));
+        }
+    });
 
     private static final Pattern TWELVE_HOURS_TIME_PATTERN = Pattern.compile("(\\d{1,2})(am|noon|pm)");
 
-    private static final Map<String, Integer> WEEKDAYS_MAPPING
-            = Collections.unmodifiableMap(new HashMap<String, Integer>() {
-                {
-                    put("mo", DayOfWeek.MONDAY.getValue());
-                    put("tu", DayOfWeek.TUESDAY.getValue());
-                    put("we", DayOfWeek.WEDNESDAY.getValue());
-                    put("th", DayOfWeek.THURSDAY.getValue());
-                    put("fr", DayOfWeek.FRIDAY.getValue());
-                    put("sa", DayOfWeek.SATURDAY.getValue());
-                    put("su", DayOfWeek.SUNDAY.getValue());
-                }
-            });
+    private static final Map<String, Integer> WEEKDAYS_MAPPING = Collections.unmodifiableMap(new HashMap<String, Integer>() {
+
+        {
+            put("mo", DayOfWeek.MONDAY.getValue());
+            put("tu", DayOfWeek.TUESDAY.getValue());
+            put("we", DayOfWeek.WEDNESDAY.getValue());
+            put("th", DayOfWeek.THURSDAY.getValue());
+            put("fr", DayOfWeek.FRIDAY.getValue());
+            put("sa", DayOfWeek.SATURDAY.getValue());
+            put("su", DayOfWeek.SUNDAY.getValue());
+        }
+    });
 
     private static int hourStringToInt(String hour) {
         try {
@@ -106,11 +106,7 @@ class BusinessHoursParser {
             result = Integer.parseInt(weekDay);
         } catch (NumberFormatException e) {
             // if the week day is in letters, only the first two letters are significant
-            result = Optional.of(weekDay)
-                    .filter(wd -> wd.length() >= 2)
-                    .map(wd -> wd.toLowerCase(Locale.ENGLISH).substring(0, 2))
-                    .map(WEEKDAYS_MAPPING::get)
-                    .orElseThrow(() -> new IllegalArgumentException("Invalid weekday value: " + weekDay));
+            result = Optional.of(weekDay).filter(wd -> wd.length() >= 2).map(wd -> wd.toLowerCase(Locale.ENGLISH).substring(0, 2)).map(WEEKDAYS_MAPPING::get).orElseThrow(() -> new IllegalArgumentException("Invalid weekday value: " + weekDay));
         }
         return result;
     }
@@ -129,7 +125,7 @@ class BusinessHoursParser {
         int start;
         int end;
         String[] boundaries = stringRange.split("-");
-        switch (boundaries.length) {
+        switch(boundaries.length) {
             case 1:
                 start = end = valueParser.applyAsInt(boundaries[0]);
                 break;
@@ -140,9 +136,7 @@ class BusinessHoursParser {
             default:
                 throw new IllegalArgumentException("Invalid range: " + stringRange);
         }
-        return start <= end
-                ? Stream.of(ValueRange.of(start, end))
-                : Stream.of(ValueRange.of(start, fullRange.getMaximum()), ValueRange.of(fullRange.getMinimum(), end));
+        return start <= end ? Stream.of(ValueRange.of(start, end)) : Stream.of(ValueRange.of(start, fullRange.getMaximum()), ValueRange.of(fullRange.getMinimum(), end));
     }
 
     private static List<ValueRange> defaultRange(List<ValueRange> providedRanges, ValueRange fullRange) {
@@ -158,10 +152,7 @@ class BusinessHoursParser {
      * @return a set containing all the possible combinations of field ranges
      */
     private static Set<NavigableMap<ChronoField, ValueRange>> getRangeCombinations(SortedMap<ChronoField, List<ValueRange>> acceptedRanges) {
-        int combinationNb = acceptedRanges.values().stream()
-                .mapToInt(List::size)
-                .reduce(1, (a, b) -> a * b);
-
+        int combinationNb = acceptedRanges.values().stream().mapToInt(List::size).reduce(1, (a, b) -> a * b);
         Set<NavigableMap<ChronoField, ValueRange>> combinations = new HashSet<>(combinationNb);
         for (int i = 0; i < combinationNb; i++) {
             int divisor = 1;
@@ -173,13 +164,11 @@ class BusinessHoursParser {
             }
             combinations.add(combination);
         }
-
         return combinations;
     }
 
     private static int getRangeLength(ValueRange range) {
-        return range.checkValidIntValue(range.getMaximum(), null)
-                - range.checkValidIntValue(range.getMinimum(), null) + 1;
+        return range.checkValidIntValue(range.getMaximum(), null) - range.checkValidIntValue(range.getMinimum(), null) + 1;
     }
 
     /**
@@ -194,15 +183,9 @@ class BusinessHoursParser {
         ChronoField firstField = ranges.firstKey();
         ValueRange firstRange = ranges.get(firstField);
         NavigableMap<ChronoField, ValueRange> remainingRanges = ranges.tailMap(firstField, false);
-
         //compute the total number of periods
-        int periodNb = remainingRanges
-                .values()
-                .stream()
-                .mapToInt(BusinessHoursParser::getRangeLength)
-                .reduce(1, (a, b) -> a * b);
+        int periodNb = remainingRanges.values().stream().mapToInt(BusinessHoursParser::getRangeLength).reduce(1, (a, b) -> a * b);
         List<BusinessPeriod> periods = new ArrayList<>();
-
         //compute all the periods
         for (int i = 0; i < periodNb; i++) {
             int divisor = 1;
@@ -221,37 +204,18 @@ class BusinessHoursParser {
             }
             periods.add(new BusinessPeriod(BusinessTemporal.of(startFields), BusinessTemporal.of(endFields)));
         }
-
         return periods.stream();
     }
 
     public static Set<BusinessPeriod> parse(String businessHours) {
-        //split the string in distinct sub periods,
-        //convert them in business periods
-        //and merge intersecting periods
-        return BusinessPeriod.merge(
-                Arrays.stream(businessHours.split(","))
-                .flatMap(BusinessHoursParser::parseSubBusinessHours)
-                .collect(Collectors.toSet()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static Stream<BusinessPeriod> parseSubBusinessHours(String subPeriod) {
         //compute the list of acceptable ranges for each field
         SortedMap<ChronoField, List<ValueRange>> acceptedRanges = new TreeMap<ChronoField, List<ValueRange>>();
-        SUPPORTED_FIELDS.forEach(
-                (field, parsingElts) -> acceptedRanges.put(
-                        field,
-                        defaultRange(
-                                getStringRanges(subPeriod, parsingElts.getKey())
-                                .stream()
-                                .flatMap(stringRange -> getRange(stringRange, field.range(), parsingElts.getValue()))
-                                .collect(Collectors.toList()),
-                                field.range())));
-
+        SUPPORTED_FIELDS.forEach((field, parsingElts) -> acceptedRanges.put(field, defaultRange(getStringRanges(subPeriod, parsingElts.getKey()).stream().flatMap(stringRange -> getRange(stringRange, field.range(), parsingElts.getValue())).collect(Collectors.toList()), field.range())));
         //get all range combination and convert them to business periods
-        return getRangeCombinations(acceptedRanges)
-                .stream()
-                .flatMap(BusinessHoursParser::toBusinessPeriods);
+        return getRangeCombinations(acceptedRanges).stream().flatMap(BusinessHoursParser::toBusinessPeriods);
     }
-
 }

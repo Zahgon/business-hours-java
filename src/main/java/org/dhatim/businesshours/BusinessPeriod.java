@@ -35,6 +35,7 @@ import java.util.function.BinaryOperator;
 public class BusinessPeriod {
 
     private final BusinessTemporal start;
+
     private final BusinessTemporal end;
 
     /**
@@ -52,7 +53,7 @@ public class BusinessPeriod {
      * @return true if the business is always open, false otherwise
      */
     public boolean alwaysOpen() {
-        return end.increment().equals(start);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -61,7 +62,7 @@ public class BusinessPeriod {
      * @return true if the temporal is included in this period, false otherwise.
      */
     public boolean isInPeriod(Temporal temporal) {
-        return start.compareTo(temporal) <= 0 && end.compareTo(temporal) >= 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -71,7 +72,7 @@ public class BusinessPeriod {
      * @return {@link Long#MAX_VALUE} if the business is always open, else the amount of time expressed in <code>unit</code>.
      */
     public long timeBeforeOpening(Temporal temporal, ChronoUnit unit) {
-        return alwaysOpen() ? Long.MAX_VALUE : start.since(temporal, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -80,7 +81,7 @@ public class BusinessPeriod {
      * @return <code>null</code> if the period is always open, else the cron expression
      */
     public CronExpression getStartCron() {
-        return alwaysOpen() ? null : new CronExpression(start);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -89,7 +90,7 @@ public class BusinessPeriod {
      * @return <code>null</code> if the period is always open, else the cron expression
      */
     public CronExpression getEndCron() {
-        return alwaysOpen() ? null : new CronExpression(end.increment());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -97,7 +98,7 @@ public class BusinessPeriod {
      * @return when this period opens
      */
     public BusinessTemporal getStart() {
-        return start;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -105,16 +106,15 @@ public class BusinessPeriod {
      * @return when this period closes
      */
     public BusinessTemporal getEnd() {
-        return end;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
-        int hash = 5;
-        hash = 59 * hash + Objects.hashCode(this.start);
-        hash = 59 * hash + Objects.hashCode(this.end);
-        return hash;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -125,12 +125,7 @@ public class BusinessPeriod {
      */
     @Override
     public boolean equals(Object obj) {
-        return Optional
-                .ofNullable(obj)
-                .filter(BusinessPeriod.class::isInstance)
-                .filter(other -> start.equals(((BusinessPeriod) other).start))
-                .filter(other -> end.equals(((BusinessPeriod) other).end))
-                .isPresent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -140,37 +135,6 @@ public class BusinessPeriod {
      * Their opening time spans will be exactly the same as the input periods.
      */
     public static Set<BusinessPeriod> merge(Collection<BusinessPeriod> periods) {
-        //sort the periods by start date
-        List<BusinessPeriod> sortedPeriods = new ArrayList<>(periods);
-        Collections.sort(sortedPeriods, Comparator.comparing(BusinessPeriod::getStart));
-
-        Set<BusinessPeriod> mergedPeriods = new HashSet<>(periods.size());
-        BusinessPeriod currentPeriod = null;
-        for (BusinessPeriod period : sortedPeriods) {
-            if (currentPeriod == null) {
-                currentPeriod = period;
-            } else {
-                //check if the start of the period is included in the previous period
-                if (currentPeriod.isInPeriod(period.getStart())) {
-                    currentPeriod = new BusinessPeriod(
-                            currentPeriod.getStart(),
-                            BinaryOperator.maxBy(Comparator.<BusinessTemporal>naturalOrder()).apply(currentPeriod.getEnd(), period.getEnd()));
-                } else if (currentPeriod.getEnd().increment().equals(period.getStart())) {
-                    //check if the two periods are contiguous
-                    currentPeriod = new BusinessPeriod(currentPeriod.getStart(), period.getEnd());
-                } else {
-                    //the periods can not be merged
-                    mergedPeriods.add(currentPeriod);
-                    currentPeriod = period;
-                }
-            }
-        }
-
-        Optional
-                .ofNullable(currentPeriod)
-                .ifPresent(mergedPeriods::add);
-
-        return mergedPeriods;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

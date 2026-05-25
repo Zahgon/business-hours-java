@@ -59,7 +59,7 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
      * @return the {@link BusinessTemporal} instance
      */
     public static BusinessTemporal of(Map<ChronoField, Integer> fieldValues) {
-        return new BusinessTemporal(fieldValues);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static BusinessTemporal from(TemporalAccessor temporal, Set<ChronoField> supportedFields) {
@@ -92,10 +92,7 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
     @SuppressWarnings("unchecked")
     @Override
     public <R> R query(TemporalQuery<R> query) {
-        if (query == TemporalQueries.precision()) {
-            return (R) fieldValues.firstKey().getBaseUnit();
-        }
-        return Temporal.super.query(query);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -103,10 +100,7 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
      */
     @Override
     public boolean isSupported(TemporalField field) {
-        if (field instanceof ChronoField) {
-            return fieldValues.keySet().contains(field);
-        }
-        return field.isSupportedBy(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -114,13 +108,7 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
      */
     @Override
     public long getLong(TemporalField field) {
-        if (field instanceof ChronoField) {
-            return Optional
-                    .ofNullable(fieldValues.get(field))
-                    .orElseThrow(() -> new UnsupportedTemporalTypeException("Unsupported field: " + field))
-                    .longValue();
-        }
-        return field.getFrom(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -128,13 +116,7 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
      */
     @Override
     public boolean isSupported(TemporalUnit unit) {
-        if (unit instanceof ChronoUnit) {
-            return fieldValues.keySet()
-                    .stream()
-                    .map(TemporalField::getBaseUnit)
-                    .anyMatch(unit::equals);
-        }
-        return unit.isSupportedBy(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -142,18 +124,7 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
      */
     @Override
     public Temporal with(TemporalField field, long newValue) {
-
-        if (field instanceof ChronoField) {
-            ChronoField chronoField = (ChronoField) field;
-            //copy the field values and replace with the new ones
-            Map<ChronoField, Integer> newFieldValues = new HashMap<>(fieldValues);
-            Optional
-                    .ofNullable(newFieldValues.replace(chronoField, chronoField.checkValidIntValue(newValue)))
-                    .orElseThrow(() -> new UnsupportedTemporalTypeException("Unsupported field: " + field));
-
-            return new BusinessTemporal(newFieldValues);
-        }
-        return field.adjustInto(this, newValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -161,30 +132,12 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
      */
     @Override
     public Temporal plus(long amountToAdd, TemporalUnit unit) {
-        if (unit instanceof ChronoUnit) {
-            Map<ChronoField, Integer> newFieldValues = new HashMap<>(fieldValues);
-            SortedSet<ChronoField> relevantFields = fieldsBiggerThan((ChronoUnit) unit);
-
-            //add the given amount to the field, and cascade to the other fields if the new value is out of the possible range
-            for (ChronoField field : relevantFields) {
-                long rangeLength = field.range().getMaximum() - field.range().getMinimum() + 1;
-                long sum = fieldValues.get(field) + amountToAdd - field.range().getMinimum();
-                newFieldValues.put(field, field.checkValidIntValue(field.range().getMinimum() + Math.floorMod(sum, rangeLength)));
-                amountToAdd = Math.floorDiv(sum, rangeLength);
-            }
-            return new BusinessTemporal(newFieldValues);
-        }
-        return unit.addTo(this, amountToAdd);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private Duration durationUntil(Temporal end) {
         TemporalUnit endPrecision = end.query(TemporalQueries.precision());
-        return fieldValues
-                .entrySet()
-                .stream()
-                .map(entry -> Duration.of(end.get(entry.getKey()) - entry.getValue(), entry.getKey().getBaseUnit()))
-                .reduce(Duration.ZERO, Duration::plus)
-                .plus(getLong(end, endPrecision, fieldValues.firstKey().getBaseUnit()), endPrecision);
+        return fieldValues.entrySet().stream().map(entry -> Duration.of(end.get(entry.getKey()) - entry.getValue(), entry.getKey().getBaseUnit())).reduce(Duration.ZERO, Duration::plus).plus(getLong(end, endPrecision, fieldValues.firstKey().getBaseUnit()), endPrecision);
     }
 
     /**
@@ -192,14 +145,7 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
      */
     @Override
     public long until(Temporal endExclusive, TemporalUnit unit) {
-        //the implementation requirements state that 'endExclusive' must first be converted into a BusinessTemporal
-        //it means that some precision can be lost and the result can only be/precise up to the smallest supported
-        //unit of this temporal
-        BusinessTemporal end = from(endExclusive, fieldValues.keySet());
-        if (unit instanceof ChronoUnit) {
-            return durationInUnit(durationUntil(end), unit);
-        }
-        return unit.between(this, end);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -208,7 +154,7 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
      * @return a new Business Temporal with the incremented field
      */
     public BusinessTemporal increment() {
-        return (BusinessTemporal) plus(1, fieldValues.firstKey().getBaseUnit());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -223,16 +169,7 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
      * (always positive)
      */
     public long since(final Temporal temporal, ChronoUnit unit) {
-        Duration duration
-                = durationUntil(temporal)
-                .multipliedBy(-1); //because 'since' is actually the opposite of 'until'
-
-        //if the result is negative, add the duration of the biggest supported field
-        if (duration.isNegative()) {
-            duration = duration.plus(fieldValues.lastKey().getRangeUnit().getDuration());
-        }
-
-        return durationInUnit(duration, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -243,15 +180,7 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
      * @return a set containing the relevant fields
      */
     private SortedSet<ChronoField> fieldsBiggerThan(ChronoUnit unit) {
-        return fieldValues.tailMap(
-                fieldValues
-                .keySet()
-                .stream()
-                .filter(f -> f.getBaseUnit().equals(unit))
-                .findAny()
-                .orElseThrow(() -> new UnsupportedTemporalTypeException("Unsupported unit: " + unit)),
-                true)
-                .navigableKeySet();
+        return fieldValues.tailMap(fieldValues.keySet().stream().filter(f -> f.getBaseUnit().equals(unit)).findAny().orElseThrow(() -> new UnsupportedTemporalTypeException("Unsupported unit: " + unit)), true).navigableKeySet();
     }
 
     /**
@@ -259,7 +188,7 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
      */
     @Override
     public int compareTo(Temporal t) {
-        return Long.signum(-until(t, fieldValues.firstKey().getBaseUnit()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -267,7 +196,7 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
      */
     @Override
     public int hashCode() {
-        return fieldValues.hashCode();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -279,10 +208,7 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
      */
     @Override
     public boolean equals(Object obj) {
-        return Optional.ofNullable(obj)
-                .filter(BusinessTemporal.class::isInstance)
-                .filter(other -> fieldValues.equals(((BusinessTemporal) other).fieldValues))
-                .isPresent();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -306,11 +232,9 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
      * @return the amount of baseUnit in rangeUnit from the temporal
      */
     private static long getLong(Temporal temporal, TemporalUnit baseUnit, TemporalUnit rangeUnit) {
-
         long result = 0;
         long weight = 1;
         TemporalUnit currentUnit = baseUnit;
-
         //iterate through ChronoFields values (NANO_OF_SECOND -> SECOND_OF_MINUTE -> MINUTE_OF_HOUR etc.)
         //and sum the corresponding fields until we reach a unit bigger than baseUnit
         for (ChronoField field : ChronoField.values()) {
@@ -322,5 +246,4 @@ public class BusinessTemporal implements Temporal, Comparable<Temporal> {
         }
         return result % durationInUnit(rangeUnit.getDuration(), baseUnit);
     }
-
 }
